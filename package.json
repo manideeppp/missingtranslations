@@ -1,0 +1,11 @@
+{
+  "name": "translation-validator",
+  "version": "1.0.0",
+  "description": "Excel translation file validator",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Build complete'"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

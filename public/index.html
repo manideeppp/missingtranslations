@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Validator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.1);
+            border: 2px solid #fee2e2;
+        }
+
+        h1 {
+            color: #dc2626;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 3px dashed #fca5a5;
+            border-radius: 8px;
+            padding: 60px 40px;
+            text-align: center;
+            background-color: #fef2f2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #dc2626;
+            background-color: #fee2e2;
+        }
+
+        .upload-area.dragover {
+            border-color: #dc2626;
+            background-color: #fee2e2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #dc2626;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #666;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            background: #fef2f2;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc2626;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-size {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .btn {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background-color: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn:disabled {
+            background-color: #fca5a5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #fee2e2;
+            border-top: 4px solid #dc2626;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .success {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .success h2 {
+            color: #16a34a;
+            margin-bottom: 10px;
+        }
+
+        .success p {
+            color: #166534;
+        }
+
+        .errors {
+            background: #fef2f2;
+            border: 2px solid #dc2626;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .errors h2 {
+            color: #dc2626;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .error-list {
+            background: white;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid #fecaca;
+        }
+
+        .error-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .error-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .error-count {
+            margin-top: 15px;
+            padding: 12px;
+            background: #dc2626;
+            color: white;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            background-color: white;
+            color: #dc2626;
+            border: 2px solid #dc2626;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Translation Validator</h1>
+        <p class="subtitle">Upload your Excel file to check for missing translations</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Click to select or drag & drop your Excel file</div>
+            <div class="upload-hint">Supports .xlsx and .xls files</div>
+        </div>
+
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+
+        <div class="file-info" id="fileInfo">
+            <div class="file-name" id="fileName"></div>
+            <div class="file-size" id="fileSize"></div>
+        </div>
+
+        <button class="btn" id="validateBtn" disabled>Validate File</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Validating your file...</p>
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const validateBtn = document.getElementById('validateBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+
+        let selectedFile = null;
+
+        // Upload area click
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File selection
+        fileInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            handleFile(file);
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+
+            const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
+            const validExtensions = ['.xlsx', '.xls'];
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!validTypes.includes(file.type) && !validExtensions.includes(fileExtension)) {
+                alert('Please select a valid Excel file (.xlsx or .xls)');
+                return;
+            }
+
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+            validateBtn.disabled = false;
+            results.classList.remove('show');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' bytes';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        validateBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            validateBtn.disabled = true;
+            loading.classList.add('show');
+            results.classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/api/validate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                loading.classList.remove('show');
+                displayResults(data);
+            } catch (error) {
+                loading.classList.remove('show');
+                alert('Error validating file: ' + error.message);
+                validateBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            results.classList.add('show');
+
+            if (data.success) {
+                results.innerHTML = `
+                    <div class="success">
+                        <div class="success-icon">✓</div>
+                        <h2>Validation Successful!</h2>
+                        <p>No missing translations found in your file.</p>
+                        <button class="btn reset-btn" onclick="resetForm()">Check Another File</button>
+                    </div>
+                `;
+            } else {
+                const errorItems = data.errors.map(error => 
+                    `<div class="error-item">${error}</div>`
+                ).join('');
+
+                results.innerHTML = `
+                    <div class="errors">
+                        <h2>Validation Failed</h2>
+                        <div class="error-list">${errorItems}</div>
+                        <div class="error-count">Total Errors: ${data.errors.length}</div>
+                        <button class="btn reset-btn" onclick="resetForm()">Check Another File</button>
+                    </div>
+                `;
+            }
+        }
+
+        function resetForm() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.remove('show');
+            validateBtn.disabled = true;
+            results.classList.remove('show');
+            loading.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
